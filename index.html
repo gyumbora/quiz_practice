@@ -303,6 +303,13 @@
             margin-top: 24px;
         }
 
+        /* 좁은 화면에서는 단어가 끊기므로 태블릿 폭부터 한 줄에 5개를 놓는다. */
+        @media (min-width: 760px) {
+            .options-grid.five {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+
         @media (max-width: 600px) {
             body {
                 padding: 20px 14px;
@@ -634,6 +641,7 @@
 
             const options = generateOptions(current.answer);
             optionsGrid.innerHTML = '';
+            optionsGrid.classList.toggle('five', options.length === 5);
 
             options.forEach(option => {
                 const div = document.createElement('div');
