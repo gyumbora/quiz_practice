@@ -1,0 +1,44 @@
+# OS 자동 생성 파일
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# OneDrive 동기화 충돌·임시 파일
+*-PC.*
+~$*
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# 에디터·IDE 설정
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 로그 및 디버그 출력
+*.log
+npm-debug.log*
+
+# Node.js (향후 도구를 추가할 경우 대비)
+node_modules/
+dist/
+build/
+
+# 환경 변수 및 비밀 정보
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# 임시 작업 폴더
+tmp/
+scratch/
+
+# 개인 문제 파일은 공개하지 않고 예시만 포함
+files/*
+!files/sample.txt

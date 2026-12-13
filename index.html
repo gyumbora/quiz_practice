@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>퀴즈 연습</title>
+    <style>
+        :root {
+            --bg: #F4F7F4;
+            --card: #FFFFFF;
+            --text: #26332D;
+            --text-muted: #5C6B63;
+            --accent: #4F7A65;
+            --accent-dark: #416654;
+            --accent-soft: #EBF2ED;
+            --border: #D5DFD8;
+            --correct-bg: #DDEFE3;
+            --correct-text: #1F5A3C;
+            --wrong-bg: #F8E4E0;
+            --wrong-text: #8F3B2E;
+            --radius: 12px;
+            --shadow: 0 2px 10px rgba(38, 51, 45, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 40px 20px;
+            line-height: 1.6;
+            font-size: 17px;
+            word-break: keep-all;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .file-input-section,
+        .prompt,
+        .result-section {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .file-input-section,
+        .result-section {
+            padding: 28px;
+        }
+
+        button,
+        input[type="file"]::file-selector-button {
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        button:hover {
+            background-color: var(--accent-dark);
+            border-color: var(--accent-dark);
+        }
+
+        button.secondary,
+        input[type="file"]::file-selector-button {
+            background-color: var(--card);
+            color: var(--accent-dark);
+        }
+
+        button.secondary:hover,
+        input[type="file"]::file-selector-button:hover {
+            background-color: var(--accent-soft);
+        }
+
+        button:focus-visible,
+        select:focus-visible,
+        input[type="file"]:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            margin: 14px 0 18px;
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        input[type="file"]::file-selector-button {
+            font-size: 15px;
+            padding: 8px 16px;
+            margin-right: 12px;
+        }
+
+        .file-summary {
+            margin-top: 20px;
+            padding: 14px 18px;
+            background-color: var(--accent-soft);
+            border-radius: 8px;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .file-summary ul {
+            max-height: 240px;
+            overflow-y: auto;
+            margin-top: 6px;
+            padding-left: 20px;
+            color: var(--text-muted);
+        }
+
+        .file-note {
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .file-note a {
+            color: var(--accent-dark);
+            font-weight: 600;
+        }
+
+        .option-setting {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        select {
+            font-family: inherit;
+            font-size: 16px;
+            padding: 8px 12px;
+            background-color: var(--card);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .resume-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .resume-section button {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        button.small {
+            font-size: 14px;
+            padding: 5px 14px;
+        }
+
+        .progress {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .progress-track {
+            height: 6px;
+            margin-bottom: 20px;
+            background-color: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background-color: var(--accent);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .prompt {
+            font-size: 21px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding: 24px;
+            overflow-wrap: anywhere;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 58px;
+            padding: 12px 10px;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        /* 터치 기기에서는 누른 자리에 hover가 남으므로 마우스 환경에만 적용한다. */
+        @media (hover: hover) {
+            .option:hover {
+                background-color: var(--accent-soft);
+                border-color: var(--accent);
+            }
+        }
+
+        /* 기호는 ::before로 넣는다. 채점이 보기의 textContent를 비교하기 때문이다. */
+        .option.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-text);
+            color: var(--correct-text);
+        }
+
+        .option.correct::before {
+            content: "✓";
+        }
+
+        .option.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-text);
+            color: var(--wrong-text);
+        }
+
+        .option.wrong::before {
+            content: "✗";
+        }
+
+        .result-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        #score {
+            font-size: 30px;
+            font-weight: 600;
+            color: var(--accent-dark);
+        }
+
+        .wrong-list {
+            margin-top: 20px;
+        }
+
+        .wrong-list h3 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .wrong-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            overflow-wrap: anywhere;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 14px;
+            }
+
+            .file-input-section,
+            .result-section {
+                padding: 20px;
+            }
+
+            .prompt {
+                font-size: 19px;
+                padding: 18px;
+            }
+
+            .options-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>퀴즈 연습</h1>
+
+        <div class="file-input-section" id="fileSection">
+            <div class="option-setting">
+                <label for="optionCount">보기 수</label>
+                <select id="optionCount" autocomplete="off">
+                    <option value="4">4개</option>
+                    <option value="8">8개</option>
+                    <option value="12">12개</option>
+                    <option value="20" selected>20개</option>
+                </select>
+            </div>
+            <div class="resume-section hidden" id="resumeSection">
+                <button id="resumeButton" onclick="resumeQuiz()"></button>
+            </div>
+            <p>문제 TXT 파일을 선택하세요 (형식: 1Q : 문제 / 1A : 정답):</p>
+            <input type="file" id="fileInput" accept=".txt">
+            <button onclick="startQuiz()">퀴즈 시작</button>
+            <div class="file-summary hidden" id="fileSummary"></div>
+            <p class="file-note">선택한 파일은 서버로 전송되지 않고 이 기기에서만 처리됩니다. 처음이라면 <a href="files/sample.txt" download>예시 파일 받기</a>로 시작해 보세요.</p>
+        </div>
+
+        <div class="question-section hidden" id="questionSection">
+            <div class="question-header">
+                <div class="progress" id="progress"></div>
+                <button class="secondary small" onclick="stopQuiz()">홈으로</button>
+            </div>
+            <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="prompt" id="promptBox"></div>
+            <div class="options-grid" id="optionsGrid"></div>
+        </div>
+
+        <div class="result-section hidden" id="resultSection">
+            <h2>퀴즈 결과</h2>
+            <p id="score"></p>
+            <div class="wrong-list" id="wrongList"></div>
+            <div class="button-group">
+                <button onclick="retakeWrongAnswers()">틀린 문제 다시 풀기</button>
+                <button class="secondary" onclick="restartQuiz()">처음부터 다시</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'quiz_practice_progress';
+        const OPTION_COUNT_KEY = 'quiz_practice_option_count';
+
+        let loadedFile = null;   // 마지막으로 분석한 파일
+        let loadedQuiz = [];     // loadedFile에서 읽은 문제
+        let quizName = '';
+        let quizData = [];
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let wrongAnswers = [];
+        let score = 0;
+        let nextQuestionTimer = null;
+
+        // 같은 번호의 Q와 A를 짝짓고, 사용하지 못한 줄은 issues에 담아 반환한다.
+        function parseQuizFile(text) {
+            const quiz = [];
+            const issues = [];
+            const pending = new Map(); // 번호 → { Q: {content, lineNo}, A: {content, lineNo} }
+            let previousNumber = 0;
+
+            const reportUnpaired = () => {
+                for (const [number, pair] of pending) {
+                    const type = pair.Q ? 'Q' : 'A';
+                    const [name, missing] = type === 'Q' ? ['문제', '정답이'] : ['정답', '문제가'];
+                    issues.push({
+                        lineNo: pair[type].lineNo,
+                        message: `${number}번 ${name}에 짝이 되는 ${missing} 없습니다.`
+                    });
+                }
+                pending.clear();
+            };
+
+            text.split('\n').forEach((rawLine, index) => {
+                const line = rawLine.trim();
+                const lineNo = index + 1;
+                if (!line) return;
+
+                const match = line.match(/^(\d+)([AQ])\s*:\s*(.+)$/);
+                if (!match) {
+                    issues.push({ lineNo, message: `형식이 맞지 않거나 내용이 비어 있습니다: ${line}` });
+                    return;
+                }
+
+                const number = Number(match[1]);
+                const type = match[2];
+
+                // 번호가 작아지면 새 묶음이므로, 앞 묶음의 남은 줄과 짝짓지 않는다.
+                if (number < previousNumber) reportUnpaired();
+                previousNumber = number;
+
+                const pair = pending.get(number) || {};
+                if (pair[type]) {
+                    issues.push({
+                        lineNo: pair[type].lineNo,
+                        message: `${number}${type}가 ${lineNo}번째 줄에 다시 나와 이 줄은 제외했습니다.`
+                    });
+                }
+                pair[type] = { content: match[3], lineNo };
+
+                if (pair.Q && pair.A) {
+                    quiz.push({ answer: pair.A.content, prompt: pair.Q.content });
+                    pending.delete(number);
+                } else {
+                    pending.set(number, pair);
+                }
+            });
+
+            reportUnpaired();
+            issues.sort((a, b) => a.lineNo - b.lineNo);
+            return { quiz, issues };
+        }
+
+        async function loadSelectedFile() {
+            const fileInput = document.getElementById('fileInput');
+            const summary = document.getElementById('fileSummary');
+            const file = fileInput.files[0];
+
+            loadedFile = null;
+            loadedQuiz = [];
+            summary.classList.add('hidden');
+            if (!file) return;
+
+            let text;
+            try {
+                text = await file.text();
+            } catch (error) {
+                alert('파일을 읽을 수 없습니다. 파일을 다시 선택해주세요.');
+                return;
+            }
+            if (fileInput.files[0] !== file) return; // 읽는 동안 다른 파일을 선택함
+
+            const { quiz, issues } = parseQuizFile(text);
+            loadedFile = file;
+            loadedQuiz = quiz;
+            showFileSummary(quiz, issues);
+        }
+
+        function showFileSummary(quiz, issues) {
+            const summary = document.getElementById('fileSummary');
+            summary.textContent = '';
+
+            const addLine = message => {
+                const p = document.createElement('p');
+                p.textContent = message;
+                summary.appendChild(p);
+            };
+
+            addLine(`${quiz.length}문제를 읽었습니다.`);
+            if (issues.length > 0) {
+                addLine(`제외된 줄 ${issues.length}개:`);
+                const list = document.createElement('ul');
+                issues.forEach(issue => {
+                    const item = document.createElement('li');
+                    item.textContent = `${issue.lineNo}번째 줄: ${issue.message}`;
+                    list.appendChild(item);
+                });
+                summary.appendChild(list);
+            }
+            summary.classList.remove('hidden');
+        }
+
+        async function startQuiz() {
+            const file = document.getElementById('fileInput').files[0];
+
+            if (!file) {
+                alert('파일을 선택해주세요.');
+                return;
+            }
+
+            if (loadedFile !== file) await loadSelectedFile();
+            if (loadedFile !== file) return;
+
+            if (loadedQuiz.length === 0) {
+                alert('유효한 문제 데이터를 찾을 수 없습니다. (1Q : 문제 / 1A : 정답 형식을 확인하세요)');
+                return;
+            }
+
+            quizName = file.name;
+            quizData = loadedQuiz;
+            initQuiz(quizData);
+        }
+
+        function saveOptionCount() {
+            try {
+                localStorage.setItem(OPTION_COUNT_KEY, document.getElementById('optionCount').value);
+            } catch (error) {}
+        }
+
+        // 저장된 값이 메뉴에 있을 때만 적용하고, 아니면 기본값을 유지한다.
+        function restoreOptionCount() {
+            try {
+                const saved = localStorage.getItem(OPTION_COUNT_KEY);
+                const select = document.getElementById('optionCount');
+                if ([...select.options].some(option => option.value === saved)) select.value = saved;
+            } catch (error) {}
+        }
+
+        // 저장소를 쓸 수 없는 환경에서는 저장 없이 동작한다.
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    quizName, quizData, currentQuestions, currentIndex, wrongAnswers, score
+                }));
+            } catch (error) {}
+        }
+
+        function clearProgress() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (error) {}
+        }
+
+        function readProgress() {
+            const isQuiz = list => Array.isArray(list) && list.every(item =>
+                item && typeof item.prompt === 'string' && typeof item.answer === 'string');
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                const valid = saved
+                    && typeof saved.quizName === 'string'
+                    && isQuiz(saved.quizData)
+                    && isQuiz(saved.currentQuestions) && saved.currentQuestions.length > 0
+                    && isQuiz(saved.wrongAnswers)
+                    && Number.isInteger(saved.score)
+                    && Number.isInteger(saved.currentIndex)
+                    && saved.currentIndex >= 0
+                    && saved.currentIndex <= saved.currentQuestions.length;
+                return valid ? saved : null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function showResumeButton() {
+            const saved = readProgress();
+            document.getElementById('resumeSection').classList.toggle('hidden', !saved);
+            if (!saved) return;
+
+            const total = saved.currentQuestions.length;
+            document.getElementById('resumeButton').textContent = saved.currentIndex === total
+                ? `지난 결과 보기 (${saved.quizName})`
+                : `이어서 풀기 (${saved.quizName}, ${saved.currentIndex}/${total})`;
+        }
+
+        function resumeQuiz() {
+            const saved = readProgress();
+            if (!saved) {
+                showResumeButton();
+                return;
+            }
+
+            ({ quizName, quizData, currentQuestions, currentIndex, wrongAnswers, score } = saved);
+            showQuizScreen();
+        }
+
+        function initQuiz(data) {
+            currentQuestions = shuffleArray([...data]);
+            currentIndex = 0;
+            wrongAnswers = [];
+            score = 0;
+
+            saveProgress();
+            showQuizScreen();
+        }
+
+        function showQuizScreen() {
+            document.getElementById('fileSection').classList.add('hidden');
+            document.getElementById('questionSection').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+
+            showQuestion();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function showQuestion() {
+            if (currentIndex >= currentQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const current = currentQuestions[currentIndex];
+            const progress = document.getElementById('progress');
+            const promptBox = document.getElementById('promptBox');
+            const optionsGrid = document.getElementById('optionsGrid');
+
+            progress.textContent = `문제 ${currentIndex + 1} / ${currentQuestions.length}`;
+            document.getElementById('progressBar').style.width =
+                `${(currentIndex + 1) / currentQuestions.length * 100}%`;
+            promptBox.textContent = current.prompt;
+
+            const options = generateOptions(current.answer);
+            optionsGrid.innerHTML = '';
+
+            options.forEach(option => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = option;
+                div.onclick = () => selectAnswer(option, current.answer);
+                optionsGrid.appendChild(div);
+            });
+        }
+
+        function generateOptions(correctAnswer) {
+            const optionCount = Number(document.getElementById('optionCount').value);
+            const options = [correctAnswer];
+            const availableAnswers = [...new Set(quizData.map(v => v.answer))]
+                .filter(w => w !== correctAnswer);
+
+            while (options.length < optionCount && availableAnswers.length > 0) {
+                const randomIndex = Math.floor(Math.random() * availableAnswers.length);
+                options.push(availableAnswers[randomIndex]);
+                availableAnswers.splice(randomIndex, 1);
+            }
+
+            return shuffleArray(options);
+        }
+
+        function selectAnswer(selected, correct) {
+            const current = currentQuestions[currentIndex];
+            const optionsGrid = document.getElementById('optionsGrid');
+            const allOptions = optionsGrid.querySelectorAll('.option');
+
+            allOptions.forEach(opt => {
+                opt.onclick = null;
+                if (opt.textContent === correct) {
+                    opt.classList.add('correct');
+                } else if (opt.textContent === selected) {
+                    opt.classList.add('wrong');
+                }
+            });
+
+            if (selected === correct) {
+                score++;
+            } else {
+                wrongAnswers.push(current);
+            }
+
+            // 대기 중 새로고침해도 같은 문제를 다시 채점하지 않도록 먼저 넘긴다.
+            currentIndex++;
+            saveProgress();
+            nextQuestionTimer = setTimeout(showQuestion, 800);
+        }
+
+        function showResults() {
+            document.getElementById('questionSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+
+            const scoreElement = document.getElementById('score');
+            const wrongListElement = document.getElementById('wrongList');
+
+            scoreElement.textContent = `점수: ${score} / ${currentQuestions.length}`;
+
+            if (wrongAnswers.length > 0) {
+                wrongListElement.innerHTML = '<h3>틀린 문제:</h3>';
+                wrongAnswers.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'wrong-item';
+                    div.textContent = `${item.prompt} → ${item.answer}`;
+                    wrongListElement.appendChild(div);
+                });
+            } else {
+                wrongListElement.innerHTML = '<p>모든 문제를 맞췄습니다!</p>';
+            }
+        }
+
+        function retakeWrongAnswers() {
+            if (wrongAnswers.length === 0) {
+                alert('틀린 문제가 없습니다.');
+                return;
+            }
+            initQuiz(wrongAnswers);
+        }
+
+        // 진행 상황은 저장되어 있으므로 홈에서 이어서 풀 수 있다.
+        function stopQuiz() {
+            if (!readProgress() && !confirm('진행 상황이 저장되지 않아 이어서 풀 수 없습니다. 홈으로 돌아갈까요?')) {
+                return;
+            }
+            showHome();
+        }
+
+        function restartQuiz() {
+            clearProgress();
+            showHome();
+        }
+
+        function showHome() {
+            clearTimeout(nextQuestionTimer); // 채점 직후 나가면 다음 화면이 홈 위에 뜨지 않게 한다.
+            showResumeButton();
+            document.getElementById('fileSection').classList.remove('hidden');
+            document.getElementById('questionSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+        }
+
+        document.getElementById('fileInput').addEventListener('change', loadSelectedFile);
+        document.getElementById('optionCount').addEventListener('change', saveOptionCount);
+        restoreOptionCount();
+        showResumeButton();
+    </script>
+</body>
+</html>
